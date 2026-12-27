@@ -24,11 +24,11 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 ## How it works
 
-**The problem.** Jolt Physics turns off the normal collision of a person while they fall, lie on the ground and get up. When you shoot, the game searches along the path of the bullet and leaves out everyone without collision, except the dead. So a shot goes through a living person in one of these moments. Only the bullets of Jolt Physics, a setting of that mod, hit them.
+**The problem.** [Jolt Physics](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395) turns off the normal collision of a person while they fall, lie on the ground and get up. When you shoot, the game searches along the path of the bullet and leaves out everyone without collision, except the dead. So a shot goes through a living person in one of these moments. Only the bullets of [Jolt Physics](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395), a setting of that mod, hit them.
 
-**The fix.** At one place in that search the game calls `CPed::IsAlive`. For a person whom Jolt Physics is moving, we return "no" there. The shot is then tested against the current position of the bones, as for a dead body. The search for people near a punch, a kick or a swing with a weapon has the same question, and we answer it in the same way.
+**The fix.** At one place in that search the game calls `CPed::IsAlive`. For a person whom [Jolt Physics](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395) is moving, we return "no" there. The shot is then tested against the current position of the bones, as for a dead body. The search for people near a punch, a kick or a swing with a weapon has the same question, and we answer it in the same way.
 
-The log contains the first 20 people for shots and for punches. With another build of Jolt Physics, nothing changes.
+The log contains the first 20 people for shots and for punches. With another build of [Jolt Physics](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395), nothing changes.
 
 ### Addresses in gta_sa.exe 1.0 US
 
@@ -47,11 +47,11 @@ The offsets count from the start of the loaded file:
 
 | Address | Name in the source | What it is |
 |---|---|---|
-| `0x1C3C90` | `JOLT_IS_MOVING` | bool __cdecl (int ped_handle), true for each person whom Jolt Physics is moving |
+| `0x1C3C90` | `JOLT_IS_MOVING` | bool __cdecl (int ped_handle), true for each person whom [Jolt Physics](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395) is moving |
 
 ## Build and tests
 
-Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+Put the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH` and run this in a shell such as [Git Bash](https://git-scm.com/downloads):
 
     sh build.sh
 
