@@ -1,57 +1,64 @@
 # Jolt Shots
 
-Normal shots and punches hit people while [Jolt Physics](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395) is moving them.
+Makes shots and punches hit people who are falling, lying on the ground or getting up when [Jolt Physics SA](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395) is installed. Without this add-on, normal bullets go through them.
 
-An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
+This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
 ## What you need
 
-- GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
+- GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
 - [Jolt Physics SA](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395), the build of 26 October 2026.
+- [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
 
 1. Install everything under "What you need".
-2. Build the add-on, see "Build". There are no ready builds here yet.
-3. Close the game and put the `.asi` file into a new folder in `modloader`, for example `modloader/Jolt Shots/`.
-4. Start the game. The `.log` file next to the add-on says whether it works. To remove the add-on, delete the file again.
+2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.JoltShots.asi`.
+3. Close the game. Make a new folder in `modloader`, for example `modloader/Jolt Shots`, and copy `AppRecipes.JoltShots.asi` into it.
+4. Start the game. Then open `AppRecipes.JoltShots.log`, which is in the same folder. The line `1.1.0: shots on, punches on.` means that the add-on works.
 
-I install my own setup with [App Recipes](https://github.com/Jorl17/app-recipes), my personal tool that puts a whole modded game together from a recipe. You do not need it for this add-on.
+To remove the add-on, delete that folder.
+
+I normally install my whole game with [App Recipes](https://github.com/Jorl17/app-recipes), my personal installer. You do not need it here.
 
 ## How it works
 
-AppRecipes.JoltShots.asi 1.1.0: lets the normal shots and the punches of GTA San Andreas 1.0 US hit people whom Jolt Physics is
-moving.
+**The problem.** Jolt Physics turns off the normal collision of a person while they fall, lie on the ground and get up. When you shoot, the game searches along the path of the bullet and leaves out everyone without collision, except the dead. So a shot goes through a living person in one of these moments. Only the bullets of Jolt Physics, a setting of that mod, hit them.
 
-Jolt Physics turns off the collision of a person while they fall, lie on the ground and get up. In the search along the
-path of a shot, the game leaves out everyone whose collision is off, except the dead. A shot at a living person in one of
-those phases therefore goes through them, unless the bullets of Jolt are on.
+**The fix.** At one place in that search the game calls `CPed::IsAlive`. For a person whom Jolt Physics is moving, we return "no" there. The shot is then tested against the current position of the bones, as for a dead body. The search for people near a punch, a kick or a swing with a weapon has the same question, and we answer it in the same way.
 
-The game asks CPed::IsAlive at one place in that search. For a person whom Jolt is moving, we answer no there, and the
-game then tests the shot against the current position of the bones, as it does for a body.
+The log contains the first 20 people for shots and for punches. With another build of Jolt Physics, nothing changes.
 
-The search for people near a punch, a kick or a swing with a weapon has the same question, and we give the same answer.
+### Addresses in gta_sa.exe 1.0 US
 
-AppRecipes.JoltShots.log, next to the .asi, contains the first people for whom we did this.
+We read, call or change these addresses:
 
-## Addresses
-
-What we read, call or change in `gta_sa.exe` 1.0 US, with the names from the source:
-
-| Address | Name | |
+| Address | Name in the source | What it is |
 |---|---|---|
 | `0x54FF60` | `GET_PED_HANDLE` | int __cdecl CPools::GetPedRef(CPed *) |
 | `0x567072` | `IS_ALIVE_CALL` | in CWorld::ProcessLineOfSightSectorList |
 | `0x5E0170` | `IS_ALIVE` | bool __thiscall CPed::IsAlive() |
 | `0x6242CB` | `IS_ALIVE_CALL_OF_FIGHT` | in CTaskSimpleFight::FightStrike |
 
-## Build
+### Offsets in JoltPhysics.SA.asi of 26 October 2026
 
-`sh build.sh`, with the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (i686) in `PATH`.
+The offsets count from the start of the loaded file:
 
-Tests: `test_jolt_shots.c`. The comment at the top of each one says how to run it.
+| Address | Name in the source | What it is |
+|---|---|---|
+| `0x1C3C90` | `JOLT_IS_MOVING` | bool __cdecl (int ped_handle), true for each person whom Jolt Physics is moving |
+
+## Build and tests
+
+Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+
+    sh build.sh
+
+The test runs the search from your own `gta_sa.exe` with the check from your own `JoltPhysics.SA.asi`, before and after the change. It does not start the game:
+
+    test_jolt_shots.exe <gta_sa.exe> <JoltPhysics.SA.asi>
 
 ## Licence
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods to their authors. This project has no connection to them.
+GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods belong to their authors. This project has no connection to them.
