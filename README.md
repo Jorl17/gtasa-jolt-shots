@@ -1,14 +1,14 @@
 # Jolt Shots
 
-Normal shots and punches hit people while Jolt Physics is moving them.
+Normal shots and punches hit people while [Jolt Physics](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395) is moving them.
 
 An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
 
 ## What you need
 
 - GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
-- [Mod Loader](https://github.com/thelink2012/modloader) and an ASI loader.
-- Jolt Physics SA, the build of 26 October 2026.
+- [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
+- [Jolt Physics SA](https://www.patreon.com/MrRealistic/posts/gta-trilogy-jolt-173433395), the build of 26 October 2026.
 
 ## Install
 
